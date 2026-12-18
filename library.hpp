@@ -11,6 +11,7 @@ using vvl=vector<vector<ll>>;
 using vvvl=vector<vector<vector<ll>>>;
 constexpr int inf=1<<30;
 constexpr ll INF=1LL<<62;
+constexpr ll Inf=1LL<<60;
 constexpr int64_t larrge=1000000000000000000; //10**18
 constexpr ll MOD=1000000007;  //10**9+7
 constexpr ll rMOD=500000004;
@@ -71,7 +72,7 @@ struct RangeAssignMin{
     using S=ll;
     using F=ll;
     static S op(S a,S b){return min(a,b);}
-    static S identity(){return LLONG_MAX;}
+    static S identity(){return Inf;}
     static F id(){return 0;}
     static S mapping(F f,S x,ll len){return f;}
     static F composition(F f,F g){return f;}
@@ -81,7 +82,7 @@ struct RangeAssignMax{
     using S=ll;
     using F=ll;
     static S op(S a,S b){return max(a,b);}
-    static S identity(){return LLONG_MIN;}
+    static S identity(){return -Inf;}
     static F id(){return 0;}
     static S mapping(F f,S x,ll len){return f;}
     static F composition(F f,F g){return f;}
@@ -101,7 +102,7 @@ struct RangeAddMin{
     using S=ll;
     using F=ll;
     static S op(S a,S b){return min(a,b);}
-    static S identity(){return LLONG_MAX;}
+    static S identity(){return Inf;}
     static F id(){return 0;}
     static S mapping(F f,S x,ll len){return x+f;}
     static F composition(F f,F g){return f+g;}
@@ -111,7 +112,7 @@ struct RangeAddMax{
     using S=ll;
     using F=ll;
     static S op(S a,S b){return max(a,b);}
-    static S identity(){return LLONG_MIN;}
+    static S identity(){return -Inf;}
     static F id(){return 0;}
     static S mapping(F f,S x,ll len){return x+f;}
     static F composition(F f,F g){return f+g;}
@@ -222,6 +223,17 @@ struct LazySegmentTree{
         lazy.assign(2*n,T::id());
         has_lazy.assign(2*n,false);
     }
+
+    LazySegmentTree(const vector<S>& v){
+        int N=(int)v.size();
+        n=1;
+        while (n<N) n*=2;
+        tree.assign(2*n,T::identity());
+        lazy.assign(2*n,T::id());
+        has_lazy.assign(2*n,false);
+        for (int i=0;i<N;i++) tree[n+i]=v[i];
+        for (int i=n-1;i>=1;i--) tree[i]=T::op(tree[2*i],tree[2*i+1]);
+    }
     /*
     内部更新用！！自分からは触りにいかない
     */
@@ -293,11 +305,11 @@ struct LazySegmentTree{
     }
 
     void update_set(int i,const S& f,int k,int l,int r){
+        eval(k,l,r);
         if (r-l==1){
             tree[k]=f;
             return ;
         }
-        eval(k,l,r);
         int mid=(l+r)/2;
         if (i<mid) update_set(i,f,2*k,l,mid);
         else update_set(i,f,2*k+1,mid,r);
